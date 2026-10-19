@@ -7,7 +7,7 @@ import { ZoomControl } from '../../components/editor/ZoomControl';
 import { Input, Textarea, Select, Checkbox, Button } from '../../components/common';
 import { useUndoRedo } from '../../hooks/useUndoRedo';
 import { parsePairs, validatePairs } from '../../utils/validation';
-import { MatchingConfig, MatchingResult, ExportFormat } from '../../types';
+import { MatchingConfig, MatchingResult, ExportFormat, type PaperSize } from '../../types';
 import { MatchingPlay } from './MatchingPlay';
 import { exportToDOCX } from '../../services/exportService';
 import { saveEditorState, getEditorState } from '../../services/storageService';
@@ -222,7 +222,7 @@ export const MatchingEditor: React.FC<MatchingEditorProps> = ({ onHome }) => {
                         <Select
                             label={t('editor.paperSize')}
                             value={config.paperSize}
-                            onChange={e => setConfig({ ...config, paperSize: e.target.value as any })}
+                            onChange={e => setConfig({ ...config, paperSize: e.target.value as PaperSize })}
                             options={[
                                 { value: 'a4', label: 'A4' },
                                 { value: 'letter', label: 'Letter' },
@@ -247,7 +247,7 @@ export const MatchingEditor: React.FC<MatchingEditorProps> = ({ onHome }) => {
                         <Select
                             label="Connector Style"
                             value={config.connectorStyle}
-                            onChange={e => setConfig({ ...config, connectorStyle: e.target.value as any })}
+                            onChange={e => setConfig({ ...config, connectorStyle: e.target.value as 'dots' | 'lines' | 'numbers' })}
                             options={[
                                 { value: 'dots', label: 'Dots' },
                                 { value: 'lines', label: 'Lines' },

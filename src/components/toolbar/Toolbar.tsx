@@ -72,7 +72,6 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     onRedo,
     onReset,
     onSaveTemplate,
-    onLoadTemplate,
     onExport,
     onHome,
     canUndo,
@@ -81,7 +80,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     paperSize,
     filename,
 }) => {
-    const { t, i18n } = useTranslation();
+    const { i18n } = useTranslation();
     const { isDark, toggleTheme } = usePDTheme();
     const [showExportMenu, setShowExportMenu] = useState(false);
     const [isExporting, setIsExporting] = useState(false);

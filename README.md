@@ -73,3 +73,29 @@ src/
 ## License
 
 MIT
+
+
+## Hono trên Cloudflare Workers
+
+Worker HTTP dùng Hono tại `worker/index.mjs`. File tĩnh được Cloudflare phục vụ
+trực tiếp; chỉ đường dẫn động mới chạy Worker. Mỗi project deploy độc lập.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+pnpm dev:worker     # thử Worker và assets trên máy
+pnpm check:worker   # bundle thử, không publish
+pnpm run deploy         # Wrangler tự build một lần trước khi deploy
+```
+
+Health của Worker: `/api/health`. Giữ `pnpm dev` cho workflow frontend hiện có.
+Cấu hình domains và bindings nằm trong `wrangler.jsonc`; secrets dùng
+`pnpm exec wrangler secret put TEN_SECRET`, không đưa vào file assets.
+
+### Kiểm thử trình duyệt
+
+`pnpm test:e2e` kiểm tra 15 công cụ, theme/ngôn ngữ, template và xuất file.
+Test dùng ảnh fixture cho `image.pollinations.ai` để kiểm tra UI/export độc lập với
+quota hoặc xác thực của nhà cung cấp ảnh AI. Tình trạng endpoint AI trực tiếp cần
+kiểm tra riêng; trong lần xác minh triển khai 2026-10-19 endpoint trả HTTP 402.
+`pnpm test:pwa` kiểm tra service worker và shell offline trên bản build production.

@@ -1,1 +1,0 @@
-export { SpellingTestEditor } from './SpellingTestEditor';

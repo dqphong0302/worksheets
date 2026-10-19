@@ -60,7 +60,7 @@ export const SudokuEditor: React.FC<SudokuEditorProps> = ({ onHome }) => {
             await exportToDOCX({
                 title: config.title,
                 subtitle: `Sudoku Puzzle (${config.size}x${config.size}) - ${config.difficulty.toUpperCase()}`,
-                sections: result.puzzles.map((p, idx) => ({
+                sections: result.puzzles.map((p) => ({
                     type: 'grid' as const,
                     content: p.initialGrid.map(row =>
                         row.map(val => (val ? p.symbolMap[val - 1] || `${val}` : ' '))

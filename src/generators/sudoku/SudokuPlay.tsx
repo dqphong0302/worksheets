@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { PlayModeWrapper } from '../../components/play/PlayModeWrapper';
 import { CompletionPopup } from '../../components/play/CompletionPopup';
 import { soundFx } from '../../utils/sound';

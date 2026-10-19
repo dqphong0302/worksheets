@@ -1,41 +1,38 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { WorksheetTemplate, GeneratorType } from '../../types';
+import { WorksheetTemplate, GeneratorType, BaseWorksheetConfig } from '../../types';
 import { getAllTemplates, saveTemplate, deleteTemplate, exportTemplatesAsJSON, importTemplatesFromJSON } from '../../services/storageService';
 import { soundFx } from '../../utils/sound';
 
-interface TemplateModalProps {
+// Tổng quát theo kiểu cấu hình của từng generator: mỗi editor truyền config riêng
+// (CrosswordConfig, BingoConfig…) nên modal không thể ghim một kiểu cụ thể.
+interface TemplateModalProps<C extends BaseWorksheetConfig> {
     isOpen: boolean;
     mode: 'save' | 'load';
     currentType: GeneratorType;
-    currentConfig?: any;
+    currentConfig?: C;
     onClose: () => void;
-    onLoadTemplate: (template: WorksheetTemplate) => void;
+    onLoadTemplate: (template: WorksheetTemplate<C>) => void;
 }
 
-export const TemplateModal: React.FC<TemplateModalProps> = ({
+export const TemplateModal = <C extends BaseWorksheetConfig>({
     isOpen,
     mode: initialMode,
     currentType,
     currentConfig,
     onClose,
     onLoadTemplate,
-}) => {
-    const { t, i18n } = useTranslation();
+}: TemplateModalProps<C>) => {
+    const { i18n } = useTranslation();
     const [mode, setMode] = useState<'save' | 'load'>(initialMode);
     const [templateName, setTemplateName] = useState(currentConfig?.title || 'Mẫu bài tập của tôi');
-    const [templates, setTemplates] = useState<WorksheetTemplate[]>([]);
-    const [loading, setLoading] = useState(false);
-
+    const [templates, setTemplates] = useState<WorksheetTemplate<C>[]>([]);
     const loadAll = async () => {
-        setLoading(true);
         try {
             const all = await getAllTemplates();
-            setTemplates(all);
+            setTemplates(all as unknown as WorksheetTemplate<C>[]);
         } catch (e) {
             console.error('Failed to load templates', e);
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -51,7 +48,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
     const handleSave = async () => {
         if (!templateName.trim() || !currentConfig) return;
         soundFx.playClick();
-        const newTemplate: WorksheetTemplate = {
+        const newTemplate: WorksheetTemplate<C> = {
             id: `tpl_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
             name: templateName.trim(),
             type: currentType,
@@ -60,7 +57,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
             updatedAt: new Date().toISOString(),
         };
 
-        await saveTemplate(newTemplate);
+        await saveTemplate(newTemplate as unknown as WorksheetTemplate);
         soundFx.playCorrect();
         await loadAll();
         setMode('load');

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlashcardItem, FlashcardAIStyle } from '../../types';
-import { AI_STYLE_PRESETS, generateAIImageUrl } from '../../services/aiImageService';
+import { AI_STYLE_PRESETS } from '../../services/aiImageService';
 import { enrichVocabularyWord, batchGenerateAIFlashcards } from '../../services/dictionaryService';
-import { Button, Input, Select } from '../../components/common';
+import { Button, Select } from '../../components/common';
 import { soundFx } from '../../utils/sound';
 
 interface DictionaryAIPanelProps {
@@ -28,7 +28,7 @@ export const DictionaryAIPanel: React.FC<DictionaryAIPanelProps> = ({
     onAddFlashcard,
     onBatchAddFlashcards,
 }) => {
-    const { t, i18n } = useTranslation();
+    const { i18n } = useTranslation();
     const [mode, setMode] = useState<'single' | 'batch'>('single');
 
     // Single word state

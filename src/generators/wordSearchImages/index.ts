@@ -1,1 +1,0 @@
-export { WordSearchImagesEditor } from './WordSearchImagesEditor';

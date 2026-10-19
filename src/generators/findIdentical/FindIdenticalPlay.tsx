@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { PlayModeWrapper } from '../../components/play/PlayModeWrapper';
 import { CompletionPopup } from '../../components/play/CompletionPopup';
+import { shuffle } from '../../utils/shuffle';
 
 interface FindIdenticalItem {
     id: string;
@@ -12,7 +13,6 @@ interface FindIdenticalItem {
 interface FindIdenticalPlayProps {
     title: string;
     items: FindIdenticalItem[];
-    gridSize?: number; // 4x4, 6x6, etc
     onClose: () => void;
 }
 
@@ -29,13 +29,12 @@ interface Card {
 export const FindIdenticalPlay: React.FC<FindIdenticalPlayProps> = ({
     title,
     items,
-    gridSize = 4,
     onClose,
 }) => {
     // Create pairs of cards
     const initialCards = useMemo(() => {
         const cards: Card[] = [];
-        items.forEach((item, idx) => {
+        items.forEach((item) => {
             // Create two cards for each item (pair)
             cards.push({
                 id: `${item.id}-a`,
@@ -57,7 +56,7 @@ export const FindIdenticalPlay: React.FC<FindIdenticalPlayProps> = ({
             });
         });
         // Shuffle cards
-        return cards.sort(() => Math.random() - 0.5);
+        return shuffle(cards, `findIdentical-${items.map(i => i.id).join('|')}`);
     }, [items]);
 
     const [cards, setCards] = useState<Card[]>(initialCards);
@@ -125,7 +124,8 @@ export const FindIdenticalPlay: React.FC<FindIdenticalPlayProps> = ({
     }, [cards, selectedCards, isChecking]);
 
     const handleReset = () => {
-        const shuffled = [...initialCards].sort(() => Math.random() - 0.5).map(c => ({
+        // Lượt mới: đổi hạt giống để có thứ tự khác lần chơi trước.
+        const shuffled = shuffle(initialCards, `findIdentical-${Date.now()}`).map(c => ({
             ...c,
             isFlipped: false,
             isMatched: false,

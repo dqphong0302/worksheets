@@ -78,7 +78,7 @@ export function generateWordSearch(config: WordSearchConfig): WordSearchResult {
     const placements: WordSearchPlacement[] = [];
 
     // Build direction options
-    let directions = [...DIRECTIONS.slice(0, 2)]; // Always include right and down
+    const directions = [...DIRECTIONS.slice(0, 2)]; // Always include right and down
     if (allowDiagonal) {
         directions.push(...DIRECTIONS.slice(2));
     }

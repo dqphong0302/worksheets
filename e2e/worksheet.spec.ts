@@ -61,6 +61,17 @@ async function enterPlayMode(page: Page): Promise<void> {
   await expect(page.locator('header h1')).toHaveCount(1);
 }
 
+// UI/export tests exercise local workflows, independent of the billed image provider.
+// Live Pollinations availability and authentication require a separate integration check.
+test.beforeEach(async ({ page }) => {
+  await page.route('https://image.pollinations.ai/**', route => route.fulfill({
+    status: 200,
+    contentType: 'image/svg+xml',
+    headers: { 'access-control-allow-origin': '*' },
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#dbeafe"/><circle cx="32" cy="32" r="16" fill="#2563eb"/></svg>',
+  }));
+});
+
 test('home catalog, search, category, theme and language persistence', async ({ page }) => {
   const errors = collectRuntimeErrors(page);
   await page.goto('/');
@@ -78,6 +89,12 @@ test('home catalog, search, category, theme and language persistence', async ({ 
   await expect(page.locator('main h4')).toHaveCount(3);
   await page.getByRole('button', { name: /All \(15\)/ }).click();
 
+  // PDUI defaults to light; verify both transitions and persistence.
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('button', { name: /Dark/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: /Light/ }).click();
   await expect(page.getByRole('button', { name: /Dark/ })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -92,7 +109,7 @@ test('home catalog, search, category, theme and language persistence', async ({ 
 
   // Restore the default UI state for the remaining tests.
   await page.getByRole('button', { name: /VI/ }).click();
-  await page.getByRole('button', { name: /Dark/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   expect(errors).toEqual([]);
 });
 

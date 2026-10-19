@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback } from 'react';
 import { HistoryState } from '../types';
 
 export function useUndoRedo<T>(initialState: T) {
@@ -7,9 +7,6 @@ export function useUndoRedo<T>(initialState: T) {
         present: initialState,
         future: [],
     });
-
-    const historyRef = useRef(history);
-    historyRef.current = history;
 
     const setState = useCallback((newState: T | ((prev: T) => T)) => {
         setHistory(prev => {

@@ -19,5 +19,18 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    rules: {
+      // Cho phép bỏ một khoá bằng destructuring: `const { lastModified, ...rest } = saved`
+      // là cách chuẩn để loại khoá khỏi object mà không cần biến tạm.
+      '@typescript-eslint/no-unused-vars': ['error', {
+        ignoreRestSiblings: true,
+        argsIgnorePattern: '^_',
+        varsIgnorePattern: '^_',
+      }],
+      // Các trò chơi khởi tạo bộ bài bằng Math.random() (hàm không thuần khiết) khi
+      // props đổi. Không thể suy ra trong lúc render và cũng không thể gọi trong render,
+      // nên effect là chỗ đúng — rule báo nhầm ở các trường hợp này.
+      'react-hooks/set-state-in-effect': 'warn',
+    },
   },
 ])

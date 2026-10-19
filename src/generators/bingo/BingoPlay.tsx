@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { PlayModeWrapper } from '../../components/play/PlayModeWrapper';
 import { CompletionPopup } from '../../components/play/CompletionPopup';
+import { shuffle } from '../../utils/shuffle';
 import { soundFx } from '../../utils/sound';
 import { BingoGridSize } from '../../types';
 
@@ -25,7 +26,7 @@ export const BingoPlay: React.FC<BingoPlayProps> = ({
 
     // === PLAYER CARD STATE ===
     const initialGrid = useMemo(() => {
-        const shuffled = [...words].sort(() => Math.random() - 0.5);
+        const shuffled = shuffle(words, `bingo-${gridSize}-${words.join('|')}`);
         const grid: { text: string; marked: boolean }[][] = [];
         const mid = Math.floor(gridSize / 2);
         let idx = 0;

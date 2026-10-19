@@ -10,7 +10,29 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'icons/*.png'],
+      includeAssets: ['icons/*.png'],
+      workbox: {
+        // Chỉ precache phần cần cho lần tải đầu (app shell + EditorPage).
+        // Thư viện xuất file (jspdf/docx/html2canvas/html-to-image ≈ 1,15 MB) tải theo nhu cầu,
+        // nên cache ở runtime khi người dùng thực sự xuất — không nằm trong precache.
+        globPatterns: ['**/*.{js,css,html,webmanifest,woff2}'],
+        globIgnores: [
+          '**/jspdf*.js',
+          '**/html2canvas*.js',
+          '**/purify.es-*.js',
+          '**/dist-*.js',
+        ],
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/.*\.js$/,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'lazy-chunks',
+              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            },
+          },
+        ],
+      },
       manifest: {
         name: 'Worksheet Generator',
         short_name: 'Worksheets',

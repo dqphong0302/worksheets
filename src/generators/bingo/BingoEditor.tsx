@@ -88,7 +88,7 @@ export const BingoEditor: React.FC<BingoEditorProps> = ({ onHome }) => {
                         type: 'list',
                         content: result.callerList
                     },
-                    ...result.cards.map((card, idx) => ({
+                    ...result.cards.map((card) => ({
                         type: 'grid' as const,
                         content: card.grid
                     }))

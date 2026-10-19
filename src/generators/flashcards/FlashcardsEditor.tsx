@@ -121,9 +121,8 @@ export const FlashcardsEditor: React.FC<FlashcardsEditorProps> = ({ onHome }) =>
         });
     };
 
-    const handleRegenerateItemImage = (id: string, word: string) => {
-        const newUrl = generateAIImageUrl(word, config.aiStyle || '3d_pixar', `seed-${Date.now()}`);
-        handleUpdateItem(id, { imageUrl: newUrl });
+    const handleRegenerateItemImage = (id: string, word: string, seed: string) => {
+        handleUpdateItem(id, { imageUrl: generateAIImageUrl(word, config.aiStyle || '3d_pixar', seed) });
     };
 
     const handleStyleChange = (style: FlashcardAIStyle) => {
@@ -328,7 +327,7 @@ export const FlashcardsEditor: React.FC<FlashcardsEditorProps> = ({ onHome }) =>
                                                         className="w-10 h-10 object-cover rounded-lg border border-line shadow-sm"
                                                     />
                                                     <button
-                                                        onClick={() => handleRegenerateItemImage(item.id, item.frontText)}
+                                                        onClick={() => handleRegenerateItemImage(item.id, item.frontText, `seed-${Date.now()}`)}
                                                         className="absolute inset-0 bg-black/60 rounded-lg text-white opacity-0 group-hover/img:opacity-100 flex items-center justify-center text-xs transition-opacity"
                                                         title="Sinh lại ảnh AI khác"
                                                     ><svg className="pd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>

@@ -1,8 +1,10 @@
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
-import { toSvg } from 'html-to-image';
-import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, HeadingLevel, BorderStyle, ImageRun, ShadingType, HeightRule, TableLayoutType } from 'docx';
-import { ExportFormat, PaperSize } from '../types';
+import type { ExportFormat, PaperSize } from '../types';
+
+// Thư viện xuất file (jspdf/docx/html2canvas/html-to-image ≈ 1,15 MB) chỉ tải khi người dùng thực sự xuất.
+const loadHtml2Canvas = () => import('html2canvas').then(m => m.default);
+const loadJsPdf = () => import('jspdf').then(m => m.default);
+const loadHtmlToImage = () => import('html-to-image');
+const loadDocx = () => import('docx');
 
 // Paper dimensions in mm
 const PAPER_SIZES: Record<PaperSize, { width: number; height: number }> = {
@@ -22,6 +24,8 @@ export async function exportToPDF(
     const prevTransformOrigin = element.style.transformOrigin;
     const prevBoxShadow = element.style.boxShadow;
     const prevZoom = element.style.zoom;
+
+    const [html2canvas, jsPDF] = await Promise.all([loadHtml2Canvas(), loadJsPdf()]);
 
     try {
         // Reset scale so capture is rendered at full 100% paper resolution
@@ -67,6 +71,7 @@ export async function exportToMultiPagePDF(
     paperSize: PaperSize = 'a4'
 ): Promise<void> {
     const size = PAPER_SIZES[paperSize] || PAPER_SIZES.a4;
+    const [html2canvas, jsPDF] = await Promise.all([loadHtml2Canvas(), loadJsPdf()]);
 
     const pdf = new jsPDF({
         orientation: 'portrait',
@@ -120,6 +125,8 @@ export async function exportToPNG(
     const prevBoxShadow = element.style.boxShadow;
     const prevZoom = element.style.zoom;
 
+    const html2canvas = await loadHtml2Canvas();
+
     try {
         element.style.transform = 'none';
         element.style.boxShadow = 'none';
@@ -154,6 +161,7 @@ export async function exportToSVG(
     element: HTMLElement,
     filename: string
 ): Promise<void> {
+    const { toSvg } = await loadHtmlToImage();
     const dataUrl = await toSvg(element, {
         backgroundColor: '#ffffff',
     });
@@ -190,6 +198,9 @@ export async function exportPreviewToDOCX(
     const prevTransformOrigin = element.style.transformOrigin;
     const prevBoxShadow = element.style.boxShadow;
     const prevZoom = element.style.zoom;
+
+    const [html2canvas, { Document, Packer, Paragraph, ImageRun, AlignmentType }] =
+        await Promise.all([loadHtml2Canvas(), loadDocx()]);
 
     try {
         element.style.transform = 'none';
@@ -259,7 +270,12 @@ export async function exportToDOCX(
     content: DocxContent,
     filename: string
 ): Promise<void> {
-    const children: (Paragraph | Table)[] = [];
+    const {
+        Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+        WidthType, AlignmentType, HeadingLevel, BorderStyle, ShadingType, HeightRule, TableLayoutType
+    } = await loadDocx();
+
+    const children: (InstanceType<typeof Paragraph> | InstanceType<typeof Table>)[] = [];
 
     // Title
     children.push(

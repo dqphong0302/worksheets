@@ -4,15 +4,14 @@ import { EditorLayout } from '../../components/editor/EditorLayout';
 import { Toolbar } from '../../components/toolbar/Toolbar';
 import { PaperPreview } from '../../components/paper/PaperPreview';
 import { ZoomControl } from '../../components/editor/ZoomControl';
-import { Input, Textarea, Select, Checkbox, NumberInput, Modal, Button } from '../../components/common';
+import { Input, Textarea, Select, Checkbox, NumberInput, Button } from '../../components/common';
 import { useUndoRedo } from '../../hooks/useUndoRedo';
 import { parseWords, validateWords } from '../../utils/validation';
-import { WordSearchConfig, ExportFormat } from '../../types';
+import { WordSearchConfig, ExportFormat, type PaperSize, type WorksheetLanguage, type BorderStyle } from '../../types';
 import { generateWordSearch, getDefaultWordSearchConfig } from './wordSearchGenerator';
 import { WordSearchPlay } from './WordSearchPlay';
 import { exportToDOCX } from '../../services/exportService';
-import { saveTemplate, getAllTemplates, deleteTemplate, saveEditorState, getEditorState } from '../../services/storageService';
-import { v4 as uuidv4 } from 'uuid';
+import { saveEditorState, getEditorState } from '../../services/storageService';
 
 import { PresetPicker } from '../../components/common/PresetPicker';
 import { TemplateModal } from '../../components/template/TemplateModal';
@@ -168,7 +167,7 @@ export const WordSearchEditor: React.FC<WordSearchEditorProps> = ({ onHome }) =>
                         <Select
                             label={t('editor.paperSize')}
                             value={config.paperSize}
-                            onChange={e => setConfig({ ...config, paperSize: e.target.value as any })}
+                            onChange={e => setConfig({ ...config, paperSize: e.target.value as PaperSize })}
                             options={[
                                 { value: 'a4', label: 'A4' },
                                 { value: 'letter', label: 'Letter' },
@@ -178,7 +177,7 @@ export const WordSearchEditor: React.FC<WordSearchEditorProps> = ({ onHome }) =>
                         <Select
                             label={t('editor.worksheetLanguage')}
                             value={config.worksheetLanguage || 'en'}
-                            onChange={e => setConfig({ ...config, worksheetLanguage: e.target.value as any })}
+                            onChange={e => setConfig({ ...config, worksheetLanguage: e.target.value as WorksheetLanguage })}
                             options={[
                                 { value: 'en', label: t('worksheetLang.english') },
                                 { value: 'vi', label: t('worksheetLang.vietnamese') },
@@ -249,7 +248,7 @@ export const WordSearchEditor: React.FC<WordSearchEditorProps> = ({ onHome }) =>
                             <Select
                                 label={t('editor.borderStyle')}
                                 value={config.borderStyle}
-                                onChange={e => setConfig({ ...config, borderStyle: e.target.value as any })}
+                                onChange={e => setConfig({ ...config, borderStyle: e.target.value as BorderStyle })}
                                 options={[
                                     { value: 'none', label: t('borders.none') },
                                     { value: 'simple', label: t('borders.simple') },

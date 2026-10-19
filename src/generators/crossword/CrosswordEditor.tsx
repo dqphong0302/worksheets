@@ -4,10 +4,10 @@ import { EditorLayout } from '../../components/editor/EditorLayout';
 import { Toolbar } from '../../components/toolbar/Toolbar';
 import { PaperPreview } from '../../components/paper/PaperPreview';
 import { ZoomControl } from '../../components/editor/ZoomControl';
-import { Input, Textarea, Select, Checkbox, NumberInput, Button } from '../../components/common';
+import { Input, Select, Checkbox, NumberInput, Button } from '../../components/common';
 import { useUndoRedo } from '../../hooks/useUndoRedo';
-import { parseCrosswordEntries, validateCrosswordEntries } from '../../utils/validation';
-import { CrosswordConfig, ExportFormat } from '../../types';
+import { validateCrosswordEntries } from '../../utils/validation';
+import { CrosswordConfig, ExportFormat, type PaperSize } from '../../types';
 import { generateCrossword, getDefaultCrosswordConfig } from './crosswordGenerator';
 import { CrosswordPlay } from './CrosswordPlay';
 import { exportToDOCX } from '../../services/exportService';
@@ -75,11 +75,6 @@ export const CrosswordEditor: React.FC<CrosswordEditorProps> = ({ onHome }) => {
         });
     };
 
-    const handleEntriesChange = (text: string) => {
-        const entries = parseCrosswordEntries(text);
-        setConfig({ ...config, words: entries });
-    };
-
     const handleExport = async (format: ExportFormat) => {
         if (format === 'docx') {
             const gridContent = result.grid.map(row =>
@@ -97,8 +92,6 @@ export const CrosswordEditor: React.FC<CrosswordEditorProps> = ({ onHome }) => {
             }, config.title.replace(/\s+/g, '_'));
         }
     };
-
-    const entriesText = config.words.map(w => `${w.word} | ${w.clue}`).join('\n');
 
     return (
         <>
@@ -167,7 +160,7 @@ export const CrosswordEditor: React.FC<CrosswordEditorProps> = ({ onHome }) => {
                         <Select
                             label={t('editor.paperSize')}
                             value={config.paperSize}
-                            onChange={e => setConfig({ ...config, paperSize: e.target.value as any })}
+                            onChange={e => setConfig({ ...config, paperSize: e.target.value as PaperSize })}
                             options={[
                                 { value: 'a4', label: 'A4' },
                                 { value: 'letter', label: 'Letter' },

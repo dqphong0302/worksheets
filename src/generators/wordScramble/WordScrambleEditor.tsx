@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useState, useEffect, useCallback } from 'react';
+import React, { useRef, useMemo, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EditorLayout } from '../../components/editor/EditorLayout';
 import { Toolbar } from '../../components/toolbar/Toolbar';
@@ -240,7 +240,7 @@ export const WordScrambleEditor: React.FC<WordScrambleEditorProps> = ({ onHome }
                             <Select
                                 label="Hint Type"
                                 value={config.hintType}
-                                onChange={e => setConfig({ ...config, hintType: e.target.value as any })}
+                                onChange={e => setConfig({ ...config, hintType: e.target.value as 'firstLetter' | 'length' | 'none' })}
                                 options={[
                                     { value: 'firstLetter', label: 'First Letter' },
                                     { value: 'length', label: 'Word Length' },
@@ -326,7 +326,7 @@ export const WordScrambleEditor: React.FC<WordScrambleEditorProps> = ({ onHome }
                 playMode && (
                     <WordScramblePlay
                         title={config.title}
-                        words={result.items.map((item, idx) => ({
+                        words={result.items.map((item) => ({
                             original: item.original,
                             scrambled: item.scrambled,
                             hint: item.hint,

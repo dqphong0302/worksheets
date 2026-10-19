@@ -1,4 +1,4 @@
-import { CryptogramConfig, CryptogramResult, CipherType } from '../../types';
+import { CryptogramConfig, CryptogramResult } from '../../types';
 
 const EMOJI_CIPHER = [
     '🍎', '🍌', '🥕', '🍩', '🥑', '🦊', '🍇', '🍯', '🍦', '🍒',

@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { PlayModeWrapper } from '../../components/play/PlayModeWrapper';
 import { CompletionPopup } from '../../components/play/CompletionPopup';
 import { CrosswordResult, CrosswordPlacement } from '../../types';
@@ -7,14 +7,6 @@ interface CrosswordPlayProps {
     title: string;
     result: CrosswordResult;
     onClose: () => void;
-}
-
-interface CellState {
-    row: number;
-    col: number;
-    userLetter: string;
-    correctLetter: string;
-    isCorrect: boolean | null;
 }
 
 export const CrosswordPlay: React.FC<CrosswordPlayProps> = ({
@@ -26,7 +18,6 @@ export const CrosswordPlay: React.FC<CrosswordPlayProps> = ({
     const [direction, setDirection] = useState<'across' | 'down'>('across');
     const [userInput, setUserInput] = useState<Map<string, string>>(new Map());
     const [showAnswer, setShowAnswer] = useState(false);
-    const [completedWords, setCompletedWords] = useState<Set<string>>(new Set());
     const [showCompletion, setShowCompletion] = useState(false);
 
     // Get current clue based on selected cell
@@ -60,22 +51,26 @@ export const CrosswordPlay: React.FC<CrosswordPlayProps> = ({
         return true;
     }, [userInput]);
 
-    // Update completed words when input changes
-    useEffect(() => {
-        const newCompleted = new Set<string>();
+    // completedWords suy ra trực tiếp từ userInput — không cần state riêng,
+    // tránh thêm một vòng render mỗi lần gõ phím.
+    const completedWords = useMemo(() => {
+        const done = new Set<string>();
         [...result.acrossClues, ...result.downClues].forEach(placement => {
             if (checkWordComplete(placement)) {
-                newCompleted.add(`${placement.direction}-${placement.number}`);
+                done.add(`${placement.direction}-${placement.number}`);
             }
         });
-        setCompletedWords(newCompleted);
+        return done;
+    }, [result, checkWordComplete]);
 
-        // Check for game completion
+    // Hiệu ứng phụ (không phải state): báo hoàn thành khi đủ từ.
+    useEffect(() => {
         const totalWords = result.acrossClues.length + result.downClues.length;
-        if (newCompleted.size === totalWords && totalWords > 0 && !showAnswer) {
-            setTimeout(() => setShowCompletion(true), 500);
+        if (completedWords.size === totalWords && totalWords > 0 && !showAnswer) {
+            const timer = setTimeout(() => setShowCompletion(true), 500);
+            return () => clearTimeout(timer);
         }
-    }, [userInput, result, checkWordComplete, showAnswer]);
+    }, [completedWords, result, showAnswer]);
 
     const handleCellClick = (row: number, col: number) => {
         const cell = result.grid[row]?.[col];
@@ -204,7 +199,6 @@ export const CrosswordPlay: React.FC<CrosswordPlayProps> = ({
         setUserInput(new Map());
         setSelectedCell(null);
         setShowAnswer(false);
-        setCompletedWords(new Set());
         setShowCompletion(false);
     };
 

@@ -13,10 +13,6 @@ interface PaperPreviewProps {
 export const PaperPreview = React.forwardRef<HTMLDivElement, PaperPreviewProps>(
     ({ paperSize, scale = 0.6, borderStyle = 'none', children, className = '', id }, ref) => {
         const paperClass = paperSize === 'a4' ? 'paper-a4' : 'paper-letter';
-        // Base unscaled dimensions in pixels (96 DPI)
-        const unscaledWidth = paperSize === 'a4' ? 794 : 816; // 210mm vs 8.5in
-        const unscaledHeight = paperSize === 'a4' ? 1123 : 1056; // 297mm vs 11in
-
         const getBorderStyle = (): React.CSSProperties => {
             switch (borderStyle) {
                 case 'simple':

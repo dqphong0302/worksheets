@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -46,7 +46,8 @@ export const Input: React.FC<InputProps> = ({
     id,
     ...props
 }) => {
-    const inputId = id || `input-${Math.random().toString(36).slice(2)}`;
+    const uid = useId();
+    const inputId = id || `input-${uid}`;
 
     return (
         <div className="form-group">
@@ -77,7 +78,8 @@ export const Textarea: React.FC<TextareaProps> = ({
     id,
     ...props
 }) => {
-    const inputId = id || `textarea-${Math.random().toString(36).slice(2)}`;
+    const uid = useId();
+    const inputId = id || `textarea-${uid}`;
 
     return (
         <div className="form-group">
@@ -108,7 +110,8 @@ export const Select: React.FC<SelectProps> = ({
     id,
     ...props
 }) => {
-    const inputId = id || `select-${Math.random().toString(36).slice(2)}`;
+    const uid = useId();
+    const inputId = id || `select-${uid}`;
 
     return (
         <div className="form-group">
@@ -138,7 +141,8 @@ export const Checkbox: React.FC<CheckboxProps> = ({
     id,
     ...props
 }) => {
-    const inputId = id || `checkbox-${Math.random().toString(36).slice(2)}`;
+    const uid = useId();
+    const inputId = id || `checkbox-${uid}`;
 
     return (
         <label htmlFor={inputId} className={`checkbox-label ${className}`}>

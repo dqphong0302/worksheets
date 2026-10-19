@@ -344,11 +344,11 @@ export interface SudokuResult {
 }
 
 // Template
-export interface WorksheetTemplate {
+export interface WorksheetTemplate<C = BaseWorksheetConfig> {
     id: string;
     name: string;
     type: GeneratorType;
-    config: any;
+    config: C;
     createdAt: string;
     updatedAt: string;
 }

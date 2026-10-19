@@ -25,3 +25,13 @@ blob-report
 *.njsproj
 *.sln
 *.sw?
+
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+!.dev.vars.example

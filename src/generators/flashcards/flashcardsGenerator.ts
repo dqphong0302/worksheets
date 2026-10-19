@@ -1,4 +1,4 @@
-import { FlashcardsConfig, FlashcardItem } from '../../types';
+import { FlashcardsConfig } from '../../types';
 import { generateAIImageUrl } from '../../services/aiImageService';
 
 export function getDefaultFlashcardsConfig(): FlashcardsConfig {

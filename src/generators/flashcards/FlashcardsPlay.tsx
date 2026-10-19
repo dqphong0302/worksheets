@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { PlayModeWrapper } from '../../components/play/PlayModeWrapper';
 import { CompletionPopup } from '../../components/play/CompletionPopup';
+import { shuffle } from '../../utils/shuffle';
 import { soundFx } from '../../utils/sound';
 import { FlashcardItem } from '../../types';
 
@@ -27,7 +28,6 @@ export const FlashcardsPlay: React.FC<FlashcardsPlayProps> = ({
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isFlipped, setIsFlipped] = useState(false);
     const [masteredIds, setMasteredIds] = useState<Set<string>>(new Set());
-    const [reviewIds, setReviewIds] = useState<Set<string>>(new Set());
 
     const currentCard = items[currentIndex];
 
@@ -47,11 +47,6 @@ export const FlashcardsPlay: React.FC<FlashcardsPlayProps> = ({
         soundFx.playCorrect();
         if (!currentCard) return;
         setMasteredIds(prev => new Set(prev).add(currentCard.id));
-        setReviewIds(prev => {
-            const next = new Set(prev);
-            next.delete(currentCard.id);
-            return next;
-        });
         if (currentIndex < items.length - 1) {
             setCurrentIndex(prev => prev + 1);
         } else {
@@ -64,7 +59,6 @@ export const FlashcardsPlay: React.FC<FlashcardsPlayProps> = ({
     const handleMarkReview = () => {
         soundFx.playIncorrect();
         if (!currentCard) return;
-        setReviewIds(prev => new Set(prev).add(currentCard.id));
         setMasteredIds(prev => {
             const next = new Set(prev);
             next.delete(currentCard.id);
@@ -97,11 +91,11 @@ export const FlashcardsPlay: React.FC<FlashcardsPlayProps> = ({
             .map(it => it.frontText);
         
         // Shuffle other options
-        const shuffledOthers = [...otherWords].sort(() => Math.random() - 0.5);
+        const shuffledOthers = shuffle(otherWords, `quiz-${quizCurrentCard.id}`);
         for (const w of shuffledOthers) {
             if (options.length < 4) options.push(w);
         }
-        return options.sort(() => Math.random() - 0.5);
+        return shuffle(options, `quiz-order-${quizCurrentCard.id}`);
     }, [quizIndex, items, quizCurrentCard]);
 
     const handleAnswerQuiz = (chosenWord: string) => {
@@ -252,11 +246,14 @@ export const FlashcardsPlay: React.FC<FlashcardsPlayProps> = ({
     const audioOptions = useMemo(() => {
         if (!audioCurrentCard || items.length === 0) return [];
         const options = [audioCurrentCard];
-        const others = items.filter(it => it.id !== audioCurrentCard.id).sort(() => Math.random() - 0.5);
+        const others = shuffle(
+            items.filter(it => it.id !== audioCurrentCard.id),
+            `audio-${audioCurrentCard.id}`
+        );
         for (const it of others) {
             if (options.length < 4) options.push(it);
         }
-        return options.sort(() => Math.random() - 0.5);
+        return shuffle(options, `audio-order-${audioCurrentCard.id}`);
     }, [audioQuizIndex, items, audioCurrentCard]);
 
     useEffect(() => {
@@ -598,7 +595,6 @@ export const FlashcardsPlay: React.FC<FlashcardsPlayProps> = ({
                     setShowCompletion(false);
                     setCurrentIndex(0);
                     setMasteredIds(new Set());
-                    setReviewIds(new Set());
                     setQuizIndex(0);
                     setQuizScore(0);
                     setAudioQuizIndex(0);

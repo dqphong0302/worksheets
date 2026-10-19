@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { PlayModeWrapper } from '../../components/play/PlayModeWrapper';
 import { CompletionPopup } from '../../components/play/CompletionPopup';
 
@@ -29,29 +29,8 @@ export const WordTracerPlay: React.FC<WordTracerPlayProps> = ({
     const canvasWidth = 500;
     const canvasHeight = 150;
 
-    // Initialize canvas
-    useEffect(() => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-
-        canvas.width = canvasWidth * 2;
-        canvas.height = canvasHeight * 2;
-        canvas.style.width = `${canvasWidth}px`;
-        canvas.style.height = `${canvasHeight}px`;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        ctx.scale(2, 2);
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#243044';
-        ctx.lineWidth = 3;
-        contextRef.current = ctx;
-
-        drawGuideText();
-    }, [currentWordIndex, font]);
-
-    const drawGuideText = () => {
+    // Khai báo trước effect vì effect dùng hàm này làm dependency.
+    const drawGuideText = useCallback(() => {
         const canvas = canvasRef.current;
         const ctx = contextRef.current;
         if (!canvas || !ctx) return;
@@ -78,7 +57,29 @@ export const WordTracerPlay: React.FC<WordTracerPlayProps> = ({
         // Reset for drawing
         ctx.strokeStyle = '#243044';
         ctx.lineWidth = 3;
-    };
+    }, [currentWord, fontSize, font]);
+
+    // Initialize canvas
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+
+        canvas.width = canvasWidth * 2;
+        canvas.height = canvasHeight * 2;
+        canvas.style.width = `${canvasWidth}px`;
+        canvas.style.height = `${canvasHeight}px`;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.scale(2, 2);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#243044';
+        ctx.lineWidth = 3;
+        contextRef.current = ctx;
+
+        drawGuideText();
+    }, [drawGuideText]);
 
     const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
         e.preventDefault();

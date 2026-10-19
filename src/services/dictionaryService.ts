@@ -112,7 +112,12 @@ export async function enrichVocabularyWord(
     let ipa = localInfo?.ipa || '';
     let partOfSpeech = localInfo?.pos || 'noun';
     let meaningEn = '';
-    let exampleEn = localInfo ? ('exEn' in localInfo ? localInfo.exEn : (localInfo as any).example || '') : '';
+    // Hai bảng từ điển dùng khoá ví dụ khác nhau: VIETNAMESE_DICTIONARY_MAP → exEn,
+    // POPULAR_VOCAB_VISUALS → example. Tra thẳng từng bảng để giữ đúng kiểu.
+    let exampleEn =
+        VIETNAMESE_DICTIONARY_MAP[cleanWord]?.exEn ||
+        POPULAR_VOCAB_VISUALS[cleanWord]?.example ||
+        '';
     let audioUrl = '';
 
     if (onlineData) {
