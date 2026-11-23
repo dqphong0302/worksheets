@@ -64,6 +64,11 @@ async function enterPlayMode(page: Page): Promise<void> {
 // UI/export tests exercise local workflows, independent of the billed image provider.
 // Live Pollinations availability and authentication require a separate integration check.
 test.beforeEach(async ({ page }) => {
+  await page.route('https://www.googletagmanager.com/gtag/js**', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: '',
+  }));
   await page.route('https://image.pollinations.ai/**', route => route.fulfill({
     status: 200,
     contentType: 'image/svg+xml',
