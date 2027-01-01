@@ -614,10 +614,10 @@ export const HomePage: React.FC = () => {
 
             {/* Footer */}
             <footer className="footer pd-footer">
-      <p className="pd-eco-line">Hệ sinh thái của ThS. Đặng Quốc Phong: <a href="https://phongdang.io.vn" target="_blank" rel="noopener noreferrer">phongdang.io.vn</a> · <a href="https://classtools.vn" target="_blank" rel="noopener noreferrer">classtools.vn</a></p>
+      <p className="pd-eco-line">Hệ sinh thái của ThS. Đặng Quốc Phong: <a href="https://phongdang.io.vn" target="_blank" rel="noopener noreferrer">phongdang.io.vn</a> · ClassTools.vn</p>
                 <div className="container footer-inner pd-container pd-footer__inner">
                     <div className="footer-copy">
-                        © 2026 <strong>Worksheet Generator Pro</strong> • <span>{i18n.language === 'vi' ? 'Một công cụ thuộc hệ sinh thái' : 'Part of the ecosystem'}</span> <a href="https://phongdang.io.vn" target="_blank" rel="noopener noreferrer" className="footer-domain">Phong Đặng</a>
+                        © 2027 <strong>Worksheet Generator Pro</strong> • <span>{i18n.language === 'vi' ? 'Một công cụ thuộc hệ sinh thái' : 'Part of the ecosystem'}</span> <a href="https://phongdang.io.vn" target="_blank" rel="noopener noreferrer" className="footer-domain">Phong Đặng</a>
                     </div>
                     <div className="footer-links pd-footer__links">
                         <a href="https://github.com/dqphong0302" target="_blank" rel="noopener noreferrer" className="footer-link">GitHub</a>

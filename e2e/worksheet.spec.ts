@@ -64,6 +64,10 @@ async function enterPlayMode(page: Page): Promise<void> {
 // UI/export tests exercise local workflows, independent of the billed image provider.
 // Live Pollinations availability and authentication require a separate integration check.
 test.beforeEach(async ({ page }) => {
+  // The app opens in Vietnamese; these checks read the English labels.
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('language')) localStorage.setItem('language', 'en');
+  });
   await page.route('https://www.googletagmanager.com/gtag/js**', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
